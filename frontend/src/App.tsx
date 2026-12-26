@@ -11,6 +11,7 @@ import './App.css';
 
 const actionLabels: Record<string, string> = {
   open_url: 'Consultar página pública',
+  search_web: 'Pesquisar na web',
   save_note: 'Gravar nota no computador',
   open_application: 'Abrir aplicativo',
   click_at: 'Clicar no computador',
@@ -201,7 +202,8 @@ function App() {
             <p>{approval.arguments.mode === 'append' ? 'Acrescentar texto' : 'Criar arquivo'} em <strong>{String(approval.arguments.path)}</strong></p>
             <pre>{String(approval.arguments.content)}</pre>
           </> : <pre>{approval.tool === 'open_url'
-            ? String(approval.arguments.url) : JSON.stringify(approval.arguments, null, 2)}</pre>}
+            ? String(approval.arguments.url) : approval.tool === 'search_web'
+            ? String(approval.arguments.query) : JSON.stringify(approval.arguments, null, 2)}</pre>}
           <div className="actions">{[true, false].map((approved) =>
             <button key={String(approved)} disabled={!!busy} onClick={() => {
               if (spokenApproval.current) voice.prepare();

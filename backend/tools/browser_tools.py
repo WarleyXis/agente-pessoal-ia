@@ -121,7 +121,8 @@ class OpenUrlTool(Tool):
 class SearchWebTool(Tool):
     name = "search_web"
     description = "Pesquisa um termo na web e devolve os principais resultados (título e link)."
-    risk_level = RiskLevel.LOW
+    # O termo sai do computador e pode conter trechos de documentos pessoais.
+    risk_level = RiskLevel.MEDIUM
     domain = "browser"
 
     def parameters_schema(self) -> dict:

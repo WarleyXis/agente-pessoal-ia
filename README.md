@@ -64,6 +64,7 @@ Esse comando remove o atalho de futuros logins. Se mudar a pasta do Atlas, execu
 
 No painel **Web e arquivos**, cole o endereço HTTPS de uma página pública ou prepare uma nota. O Atlas mostra o endereço antes da consulta e, para uma gravação, mostra a operação, o caminho completo e o texto a salvar. A recusa encerra a ação. Esses controles funcionam com o backend ligado, mesmo com o Ollama desligado. Você também pode solicitar as ações em linguagem natural pelo chat.
 
+- A pesquisa na web pelo chat mostra o termo no painel e só o envia depois da sua aprovação.
 - Configure `WEB_HOSTS` no `.env` com uma lista de domínios públicos confiáveis separados por vírgula. A consulta extrai texto e informa a fonte. Sites privados, páginas que exigem login e páginas dependentes de JavaScript podem precisar de uma integração própria.
 - Use `NOTES_DIRECTORY` no `.env` para escolher a pasta de notas. O padrão é `data/notas`. O Atlas pode criar arquivos `.txt` ou `.md` e acrescentar texto aos que já existem nessa pasta. Criar uma nota com nome já existente preserva o arquivo.
 - Em Windows, o chat também pode pedir autorização para abrir aplicativos permitidos, clicar e digitar. Revise a ação no painel antes de aprová-la.
