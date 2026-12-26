@@ -30,3 +30,10 @@ def test_agent_name_from_env(monkeypatch):
     monkeypatch.setenv("AGENT_NAME", "ATLAS")
     s = Settings(_env_file=None)
     assert s.agent_name == "ATLAS"
+
+
+def test_ollama_localhost_uses_ipv4(monkeypatch):
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://localhost:11434")
+    assert Settings(_env_file=None).ollama_base_url == "http://127.0.0.1:11434"
+    monkeypatch.setenv("OLLAMA_BASE_URL", "http://servidor:11434")
+    assert Settings(_env_file=None).ollama_base_url == "http://servidor:11434"
