@@ -10,7 +10,7 @@ Use Git, Python 3.12, Node.js 24 e Ollama. Abra o PowerShell na raiz do reposit�
 py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
-ollama pull qwen3:4b
+ollama pull qwen3:4b-instruct
 ollama pull moondream
 ollama pull bge-m3
 npm --prefix frontend ci
@@ -24,11 +24,15 @@ Para desenvolvimento do painel, rode `npm --prefix frontend run dev` e abra [o s
 
 ## Aplicativo desktop no Windows
 
-Abra o Ollama e execute `.\InstalarAtlasDesktop.cmd` no PowerShell a partir da pasta do Atlas. O instalador baixa o modelo de conversa **Qwen3 4B**, o modelo de busca em documentos **bge-m3** (cerca de 1,2 GB) e a voz brasileira **Faber** do Piper, instala a janela desktop e gera a interface. Depois, dê dois cliques em **AbrirAtlas.cmd**. A janela usa o WebView2 do Windows e abre sem precisar de uma janela do navegador. Autorize o microfone quando o Windows ou a janela pedir.
+Abra o Ollama e execute `.\InstalarAtlasDesktop.cmd` no PowerShell a partir da pasta do Atlas. O instalador baixa o modelo de conversa **Qwen3 4B Instruct**, o modelo de busca em documentos **bge-m3** (cerca de 1,2 GB) e a voz brasileira **Faber** do Piper, instala a janela desktop e gera a interface. Depois, dê dois cliques em **AbrirAtlas.cmd**. A janela usa o WebView2 do Windows e abre sem precisar de uma janela do navegador. Autorize o microfone quando o Windows ou a janela pedir.
 
 Se o Atlas pedir o runtime, instale o [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). O comando de instalação seleciona o Qwen3 e a voz Faber para esta cópia do Atlas; os demais ajustes do `.env` e os dados locais são preservados.
 
 Para abrir a janela ao entrar no Windows, execute `.\ConfigurarInicializacaoAtlas.cmd ativar-janela`. A opção de iniciar só o painel local segue abaixo.
+
+### Se as respostas demorarem
+
+Confira no `.env` se `OLLAMA_MODEL` é `qwen3:4b-instruct`. A variante `qwen3:4b` escreve um raciocínio longo, em geral em inglês, antes de cada resposta, mesmo quando o Atlas pede para não fazer isso. Para trocar, rode `ollama pull qwen3:4b-instruct`, ajuste o `.env` e reinicie o Atlas.
 
 ### Conversa por voz mais rápida
 
@@ -73,6 +77,7 @@ Coloque arquivos `.pdf`, `.txt`, `.md` ou `.csv` em `data/documentos`, clique em
 - Clique em **Atualizar documentos** sempre que incluir, alterar ou apagar um arquivo. Só os arquivos novos ou alterados são processados de novo, e os apagados saem da busca.
 - Tudo roda no seu computador. Os vetores ficam em `data/knowledge.db`, separado do histórico de conversas em `data/memory.db`.
 - Use `DOCUMENTS_DIRECTORY` no `.env` para escolher outra pasta. No terminal, `python -m backend.rag.ingest` faz a mesma atualização e `python -m backend.rag.ingest <arquivo ou pasta>` inclui um caminho avulso.
+- Cite "meus documentos" ou "minhas anotações" na pergunta. Sem isso, o modelo pode responder com conhecimento geral em vez de consultar a base.
 - PDFs escaneados, que são só imagem, precisam de OCR e aparecem como "sem texto extraível".
 
 ## Microfone, voz e janela
