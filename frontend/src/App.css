@@ -96,6 +96,8 @@ pre { overflow: auto; max-height: 11rem; white-space: pre-wrap; overflow-wrap: a
 .personal-actions :is(input, textarea) { width: 100%; min-width: 0; }
 .personal-actions textarea { resize: vertical; }
 .personal-actions button { justify-self: start; }
+.documents { overflow-wrap: anywhere; }
+.documents ul { padding-left: 1.2rem; }
 @media (max-width: 760px) {
   .layout, .personal-actions { grid-template-columns: 1fr; }
   .connection small { display: none; }

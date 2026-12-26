@@ -12,6 +12,7 @@ py -3.12 -m venv .venv
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ollama pull qwen3:4b
 ollama pull moondream
+ollama pull bge-m3
 npm --prefix frontend ci
 npm --prefix frontend run build
 .\.venv\Scripts\python.exe -m uvicorn backend.api.app:app --host 127.0.0.1 --port 8000
@@ -23,7 +24,7 @@ Para desenvolvimento do painel, rode `npm --prefix frontend run dev` e abra [o s
 
 ## Aplicativo desktop no Windows
 
-Abra o Ollama e execute `.\InstalarAtlasDesktop.cmd` no PowerShell a partir da pasta do Atlas. O instalador baixa o modelo de conversa **Qwen3 4B** e a voz brasileira **Faber** do Piper, instala a janela desktop e gera a interface. Depois, dê dois cliques em **AbrirAtlas.cmd**. A janela usa o WebView2 do Windows e abre sem precisar de uma janela do navegador. Autorize o microfone quando o Windows ou a janela pedir.
+Abra o Ollama e execute `.\InstalarAtlasDesktop.cmd` no PowerShell a partir da pasta do Atlas. O instalador baixa o modelo de conversa **Qwen3 4B**, o modelo de busca em documentos **bge-m3** (cerca de 1,2 GB) e a voz brasileira **Faber** do Piper, instala a janela desktop e gera a interface. Depois, dê dois cliques em **AbrirAtlas.cmd**. A janela usa o WebView2 do Windows e abre sem precisar de uma janela do navegador. Autorize o microfone quando o Windows ou a janela pedir.
 
 Se o Atlas pedir o runtime, instale o [Microsoft Edge WebView2](https://developer.microsoft.com/microsoft-edge/webview2/). O comando de instalação seleciona o Qwen3 e a voz Faber para esta cópia do Atlas; os demais ajustes do `.env` e os dados locais são preservados.
 
@@ -64,6 +65,15 @@ No painel **Web e arquivos**, cole o endereço HTTPS de uma página pública ou 
 - Em Windows, o chat também pode pedir autorização para abrir aplicativos permitidos, clicar e digitar. Revise a ação no painel antes de aprová-la.
 
 Relatórios de Git e pytest são uma ferramenta opcional. Para habilitá-la, cadastre projetos confiáveis em `data/projects.json` no formato `{"Projeto de exemplo":{"path":"C:/Projetos/Exemplo"}}`. O campo opcional `python` aponta para o interpretador do projeto. O pytest roda na raiz cadastrada após aprovação.
+
+## Perguntar sobre seus documentos
+
+Coloque arquivos `.pdf`, `.txt`, `.md` ou `.csv` em `data/documentos`, clique em **Atualizar documentos** no painel e pergunte, por exemplo, "procure nos meus documentos quando é a reunião semanal". As notas do Atlas também entram na busca. Se o Atlas já estava instalado, rode antes `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` e `ollama pull bge-m3`.
+
+- Clique em **Atualizar documentos** sempre que incluir, alterar ou apagar um arquivo. Só os arquivos novos ou alterados são processados de novo, e os apagados saem da busca.
+- Tudo roda no seu computador. Os vetores ficam em `data/knowledge.db`, separado do histórico de conversas em `data/memory.db`.
+- Use `DOCUMENTS_DIRECTORY` no `.env` para escolher outra pasta. No terminal, `python -m backend.rag.ingest` faz a mesma atualização e `python -m backend.rag.ingest <arquivo ou pasta>` inclui um caminho avulso.
+- PDFs escaneados, que são só imagem, precisam de OCR e aparecem como "sem texto extraível".
 
 ## Microfone, voz e janela
 

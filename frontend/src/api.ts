@@ -32,6 +32,18 @@ export function getStatus() {
   return api<{ agent_name: string; status: string; model: string; fast_model: string }>('/status');
 }
 
+export interface KnowledgeBase {
+  folder: string;
+  documents: { path: string; name: string; chunks: number }[];
+}
+
+export interface IndexSummary {
+  indexed: string[];
+  unchanged: number;
+  removed: string[];
+  failed: { name: string; reason: string }[];
+}
+
 export interface CommandResult {
   state: string;
   command?: string[];

@@ -8,6 +8,7 @@ if not exist ".venv\Scripts\python.exe" (
 if not exist "data\voices" mkdir "data\voices" || goto falha
 ".venv\Scripts\python.exe" -m piper.download_voices --download-dir data/voices pt_BR-faber-medium || goto falha
 ollama pull qwen3:4b || goto falha
+ollama pull bge-m3 || goto falha
 if not exist ".env" copy ".env.example" ".env" >nul || goto falha
 ".venv\Scripts\python.exe" -c "from dotenv import set_key; set_key('.env', 'OLLAMA_MODEL', 'qwen3:4b', quote_mode='never'); set_key('.env', 'PIPER_VOICE', 'data/voices/pt_BR-faber-medium.onnx', quote_mode='never')" || goto falha
 call npm.cmd --prefix frontend ci || goto falha

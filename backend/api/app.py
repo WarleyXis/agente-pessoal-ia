@@ -17,6 +17,8 @@ from backend.core.agent import Agent
 from backend.core.config import settings
 from backend.core.llm_provider import OllamaResponseError
 from backend.core.ollama_timing import current_timing, OllamaTiming
+from backend.rag import vector_store
+from backend.rag.ingest import ingest_configured_folders
 
 logger = logging.getLogger(__name__)
 
@@ -129,6 +131,22 @@ def decide(key: str, decision: Decision, request: Request) -> dict:
     if execution is None:
         raise HTTPException(404, "A aprovação expirou ou já foi processada.")
     return run_model(lambda: request.app.state.approvals.advance(execution, lambda: execution.send(decision.approved)))
+
+
+@app.get("/api/documents")
+def list_documents() -> dict:
+    return {
+        "folder": str(Path(settings.documents_directory).expanduser().resolve()),
+        "documents": [
+            {"path": item["source"], "name": Path(item["source"]).name, "chunks": item["chunks"]}
+            for item in vector_store.list_documents()
+        ],
+    }
+
+
+@app.post("/api/documents/index")
+def index_documents() -> dict:
+    return run_model(ingest_configured_folders)
 
 
 app.include_router(reports_router)

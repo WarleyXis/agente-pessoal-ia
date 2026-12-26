@@ -37,11 +37,13 @@ class Settings(BaseSettings):
     ollama_fast_model: str = "qwen3:1.7b"
     ollama_keep_alive: str = "10m"
     ollama_vision_model: str = "moondream"
+    ollama_embedding_model: str = "bge-m3"
     piper_voice: str = "data/voices/pt_BR-faber-medium.onnx"
     voice_record_seconds: int = Field(default=5, ge=1, le=30)
     frontend_origin: str = "http://localhost:5173"
     projects_file: str = "data/projects.json"
     notes_directory: str = "data/notas"
+    documents_directory: str = "data/documentos"
     web_hosts: str = "pt.wikipedia.org,www.gov.br,docs.python.org"
 
 settings = Settings()

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { api, getStatus, sendMessage, type ChatResult, type OllamaTiming, type Report } from './api';
 import { Reports } from './Reports';
 import { PersonalActions } from './PersonalActions';
+import { Documents } from './Documents';
 import { Microphone } from './Microphone';
 import { captureWindow, uploadMedia } from './media';
 import { useVoice } from './useVoice';
@@ -236,6 +237,9 @@ function App() {
       <aside className="side-panel">
         <PersonalActions disabled={!online || !!busy || !!approval || listening} run={(request) => {
           void action('Preparando ação', async () => show(await api<ChatResult>('/actions', request)));
+        }} />
+        <Documents disabled={!online || !!busy || !!approval || listening} run={(operation) => {
+          void action('Indexando documentos', operation);
         }} />
         {(projects.length > 0 || reports.length > 0) && <details className="card" aria-label="Projetos">
           <summary>Relatórios de projetos</summary>
