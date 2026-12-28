@@ -1,6 +1,52 @@
-# Atlas
+<!-- Este é o README: a primeira coisa que aparece ao abrir o repositório. -->
 
-Assistente pessoal que roda no seu computador, com conversa em português, consultas à web e ações locais mediante aprovação no painel. Os dados da instalação ficam em `data/` e a configuração fica em `.env`.
+<p><img src="assets/banner.svg" alt="Atlas, assistente de IA que roda no seu computador" width="100%"></p>
+
+Assistente pessoal para Windows que conversa em português por texto ou voz, pesquisa na web, busca nos seus documentos e age no computador com a sua aprovação. Os modelos de IA rodam localmente com o [Ollama](https://ollama.com), sem API paga.
+
+**Status:** fase 15 de 20, com 63 testes automatizados.
+
+<!-- Captura do painel web. Para atualizar, troque o arquivo assets/painel.png -->
+<p><img src="assets/painel.png" alt="Painel do Atlas com a esfera de voz e a conversa" width="100%"></p>
+
+## O que ele faz
+
+<!-- Lista conferida com backend/tools/registry.py -->
+| Área | Ferramentas | Pede aprovação? |
+| --- | --- | --- |
+| Sistema | ver a hora, listar arquivos | não |
+| Documentos | buscar nos seus arquivos e notas | não |
+| Notas | criar notas e acrescentar texto | sim |
+| Web | pesquisar e consultar páginas | sim |
+| Visão | descrever o que está na tela | sim |
+| Computador | abrir programas permitidos, clicar, digitar | sim |
+| Código | ler arquivos, consultar o Git | não |
+| Código | rodar os testes | sim |
+
+Quem decide se uma ação precisa de aprovação é o código em `backend/core/security.py`, não o modelo de IA. No painel, o pedido aparece na tela com os detalhes antes de qualquer coisa acontecer.
+
+## Tecnologias
+
+- **Backend:** Python, FastAPI e SQLite
+- **IA local:** Ollama (conversa, visão e busca em documentos), faster-whisper (fala para texto) e Piper (texto para fala)
+- **Frontend:** React, TypeScript e Vite
+- **Testes:** Pytest
+
+## Organização
+
+```text
+backend/
+  core/      agente, configuração, segurança e conexão com o modelo
+  tools/     ferramentas que o agente pode usar
+  rag/       busca em documentos com vetores locais
+  memory/    histórico das conversas
+  voice/     gravação, transcrição e fala
+  api/       API com FastAPI, aprovações e relatórios
+frontend/    painel em React e TypeScript
+tests/       testes com Pytest
+```
+
+Os dados da instalação ficam em `data/` e a configuração fica em `.env`.
 
 ## Instalação no Windows
 
