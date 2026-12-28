@@ -140,7 +140,7 @@ class FilesTool(Tool):
             "type": "object",
             "properties": {"file": {
                 "type": "string", "minLength": 1, "maxLength": 500,
-                "description": "Nome do arquivo ou o caminho completo devolvido por find_files.",
+                "description": "Palavras do nome do arquivo, como 'contrato', ou o caminho completo devolvido por find_files.",
             }},
             "required": ["file"],
         }
@@ -177,7 +177,10 @@ class FindFilesTool(FilesTool):
 class ReadUserFileTool(FilesTool):
     name = "read_user_file"
     risk_level = RiskLevel.LOW
-    description = "Lê um arquivo do usuário (PDF, Word, texto ou CSV) das pastas liberadas, para resumir ou responder sobre ele."
+    description = (
+        "Lê um arquivo do usuário (PDF, Word, texto ou CSV) das pastas liberadas, para resumir ou responder sobre ele. "
+        "Procura pelo nome, então basta uma palavra citada pelo usuário."
+    )
 
     def execute(self, file: str) -> str:
         path = resolve(file)

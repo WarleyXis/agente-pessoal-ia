@@ -138,19 +138,24 @@ class CreateEventTool(Tool):
     domain = "calendar"
     risk_level = RiskLevel.MEDIUM
     description = (
-        "Prepara um compromisso novo no Google Agenda. Abre a tela do evento já preenchida, "
-        "e o usuário confere e clica em Salvar."
+        "Marca um compromisso ou reunião nova na agenda. Chame assim que souber o assunto, o dia e a hora, "
+        "sem perguntar antes: o usuário confere tudo na tela do evento e clica em Salvar."
     )
 
     def available(self) -> bool:
         return integrations.load("calendar") is not None
 
     def parameters_schema(self) -> dict:
+        today = datetime.now().date()
+        days = ", ".join(
+            f"{label} é {today + timedelta(days=offset)}"
+            for offset, label in enumerate(("hoje", "amanhã", "depois de amanhã"))
+        )
         return {
             "type": "object",
             "properties": {
                 "title": {"type": "string", "minLength": 1, "maxLength": 200},
-                "date": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$", "description": "Dia no formato AAAA-MM-DD."},
+                "date": {"type": "string", "pattern": r"^\d{4}-\d{2}-\d{2}$", "description": f"Dia no formato AAAA-MM-DD: {days}."},
                 "time": {"type": "string", "pattern": r"^\d{2}:\d{2}$", "description": "Início no formato HH:MM."},
                 "duration_minutes": {"type": "integer", "minimum": 5, "maximum": 1440, "description": "Padrão: 60."},
                 "place": {"type": "string", "maxLength": 200},
@@ -178,4 +183,7 @@ class CreateEventTool(Tool):
             "action": "TEMPLATE", "text": title, "dates": f"{start:%Y%m%dT%H%M%S}/{end:%Y%m%dT%H%M%S}", "location": place,
         }
         open_page(f"https://calendar.google.com/calendar/render?{urlencode(query)}")
-        return "A tela do evento está aberta e preenchida. Ele só entra na agenda depois que o usuário clicar em Salvar."
+        return (
+            "O compromisso ainda não foi marcado. A tela dele está aberta e preenchida, "
+            "e falta o usuário clicar em Salvar."
+        )
