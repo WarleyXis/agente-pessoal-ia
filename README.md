@@ -4,10 +4,10 @@
 
 Assistente pessoal para Windows que conversa em português por texto ou voz, pesquisa na web, busca nos seus documentos e age no computador com a sua aprovação. Os modelos de IA rodam localmente com o [Ollama](https://ollama.com), sem API paga.
 
-**Status:** fase 15 de 20, com 63 testes automatizados.
+**Status:** fase 15 de 20, com 91 testes automatizados.
 
 <!-- Captura do painel web. Para atualizar, troque o arquivo assets/painel.png -->
-<p><img src="assets/painel.png" alt="Painel do Atlas com a esfera de voz e a conversa" width="100%"></p>
+<p><img src="assets/painel.png" alt="Painel do Atlas com o anel de voz, as rotinas e a conversa" width="100%"></p>
 
 ## O que ele faz
 
@@ -20,6 +20,7 @@ Assistente pessoal para Windows que conversa em português por texto ou voz, pes
 | Web | pesquisar e consultar páginas | sim |
 | Visão | descrever o que está na tela | sim |
 | Computador | abrir programas permitidos, clicar, digitar | sim |
+| Casa (opcional) | ligar e desligar aparelhos do Home Assistant | sim |
 | Código | ler arquivos, consultar o Git | não |
 | Código | rodar os testes | sim |
 
