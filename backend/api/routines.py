@@ -4,8 +4,6 @@ The panel runs the steps, because speech and approvals happen there.
 """
 
 import json
-import re
-import unicodedata
 from contextlib import closing
 from datetime import datetime, timedelta
 from threading import Lock
@@ -15,8 +13,8 @@ from uuid import uuid4
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StrictBool, StringConstraints
 
-from backend.core.config import settings
 from backend.memory import store
+from backend.voice.wake import spoken_command
 
 router = APIRouter(prefix="/api/routines")
 # A scheduled routine is skipped if the panel opens long after its time.
@@ -108,21 +106,6 @@ def write(routine: dict) -> dict:
             (routine["id"], document),
         )
     return routine
-
-
-def plain(phrase: str) -> str:
-    letters = unicodedata.normalize("NFKD", phrase.casefold())
-    letters = "".join(char for char in letters if not unicodedata.combining(char))
-    return " ".join(re.findall(r"\w+", letters))
-
-
-def spoken_command(phrase: str) -> str:
-    """Drop the assistant's name around a phrase, as in "Atlas, cheguei"."""
-    command = plain(phrase)
-    name = re.escape(plain(settings.agent_name))
-    if not name:
-        return command
-    return re.sub(rf"^(?:(?:oi|ei|ola|ok) )?{name} (?=\w)|(?<=\w) {name}$", "", command)
 
 
 def in_period(routine: dict, now: datetime) -> bool:

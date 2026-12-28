@@ -4,7 +4,7 @@
 
 Assistente pessoal para Windows que conversa em português por texto ou voz, pesquisa na web, busca nos seus documentos e age no computador com a sua aprovação. Os modelos de IA rodam localmente com o [Ollama](https://ollama.com), sem API paga.
 
-**Status:** fase 15 de 20, com 91 testes automatizados.
+**Status:** fase 15 de 20, com 92 testes automatizados.
 
 <!-- Captura do painel web. Para atualizar, troque o arquivo assets/painel.png -->
 <p><img src="assets/painel.png" alt="Painel do Atlas com o anel de voz, as rotinas e a conversa" width="100%"></p>
@@ -118,6 +118,14 @@ Em **Rotinas**, comece de um modelo (Chegada em casa, Saindo de casa, Boa noite,
 - **Passos:** falar, fazer um pedido ao Atlas, abrir um programa permitido, esperar e ligar ou desligar um aparelho. Abrir programas e outras ações sensíveis continuam pedindo aprovação. Um passo que falha é registrado na conversa e os seguintes continuam. Uma recusa encerra a rotina.
 
 A tela **Aparelhos** é opcional. Ela controla luzes, tomadas, interruptores e ventiladores por um [Home Assistant](https://www.home-assistant.io/) da sua rede, com o endereço e um token de acesso de longa duração. O token fica sem criptografia em `data/memory.db`, só neste computador. Rotinas e cliques na tela acionam o aparelho na hora. Pedidos em linguagem natural pelo chat passam pela sua aprovação.
+
+### Chamar pelo nome, sem clicar
+
+No **Painel**, marque **Atender quando eu disser "Atlas"** e autorize o microfone. O Atlas lembra da escolha.
+
+- Fale tudo de uma vez ("Atlas, que horas são?") ou diga só "Atlas", espere o sinal sonoro e faça o pedido em até 8 segundos. O nome precisa vir no início da frase.
+- Com a opção ligada, o microfone fica aberto. Cada frase é transcrita pelo Whisper neste computador para procurar o nome. O que não começa com o nome é descartado, sem ser salvo nem mostrado. Isso usa o processador sempre que alguém fala por perto.
+- Enquanto o Atlas pensa, fala ou espera uma aprovação, ele não escuta. Falas contínuas de mais de 15 segundos, como TV e música, são ignoradas, e com esse som ao fundo ele pode não perceber o nome.
 
 ## Web e arquivos
 

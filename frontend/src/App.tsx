@@ -5,6 +5,8 @@ import { PersonalActions } from './PersonalActions';
 import { Documents } from './Documents';
 import { Microphone } from './Microphone';
 import { captureWindow, uploadMedia } from './media';
+import { chime } from './audio';
+import { listenForName } from './wake';
 import { useVoice } from './useVoice';
 import { VoiceOrb, type VoiceState } from './VoiceOrb';
 import { AudioMeter } from './AudioMeter';
@@ -78,6 +80,8 @@ function App() {
   const spokenApproval = useRef(false);
   const [voiceTimes, setVoiceTimes] = useState<{ recognition: number; reply?: number; playback?: number; ollama?: OllamaTiming } | null>(null);
   const [listening, setListening] = useState(false);
+  const [byName, setByName] = useState(() => localStorage.getItem('atlas-by-name') === 'true');
+  const [called, setCalled] = useState(false);
   const [speak, setSpeak] = useState(false);
   const [approval, setApproval] = useState<Approval | null>(null);
   const [view, setView] = useState<View>('panel');
@@ -226,6 +230,48 @@ function App() {
     return () => window.clearInterval(timer);
   }, [online]);
 
+  function changeByName(active: boolean) {
+    setByName(active);
+    setCalled(false);
+    voice.setLevel(0);
+    localStorage.setItem('atlas-by-name', String(active));
+  }
+
+  const microphonePaused = useEffectEvent(() =>
+    !online || !!busy || !!approval || listening || voice.speaking || voice.preparing);
+  const hearLevel = useEffectEvent((level: number) => voice.setLevel(level));
+  const hearName = useEffectEvent((waiting: boolean) => {
+    setCalled(waiting);
+    const audio = waiting ? voice.prepare() : null;
+    if (audio?.state === 'running') chime(audio);
+  });
+  const hearCommand = useEffectEvent((command: string, recognition: number) => {
+    voice.prepare();
+    setVoiceTimes({ recognition });
+    void action('Processando pedido', () => sendPrompt(command, true, recognition));
+  });
+  const loseMicrophone = useEffectEvent((message: string) => {
+    changeByName(false);
+    setError(message);
+  });
+
+  useEffect(() => {
+    if (!byName) return;
+    const session = new AbortController();
+    listenForName({
+      paused: () => microphonePaused(),
+      onLevel: (level) => hearLevel(level),
+      onCalled: (waiting) => hearName(waiting),
+      onCommand: (command, recognition) => hearCommand(command, recognition),
+      onError: setError,
+      onLost: (message) => loseMicrophone(message),
+    }, session.signal).catch(() => {
+      if (!session.signal.aborted) loseMicrophone('Não consegui abrir o microfone. Confira a permissão no Windows e ative de novo.');
+      session.abort();
+    });
+    return () => session.abort();
+  }, [byName]);
+
   async function createReview(target: string, includeTests: boolean) {
     const report = await api<Report>('/reports', { project: target, include_tests: includeTests });
     record(report);
@@ -271,10 +317,10 @@ function App() {
     void action('Processando pedido', () => sendPrompt(message, speak));
   }
 
-  const voiceState: VoiceState = listening ? 'listening' : approval ? 'approval' :
+  const voiceState: VoiceState = listening || (called && !busy) ? 'listening' : approval ? 'approval' :
     voice.speaking ? 'speaking' : busy || voice.preparing ? 'thinking' : 'idle';
-  const voiceStatus = !online ? 'Sem conexão' : listening ? 'Ouvindo' : approval ? 'Aguardando aprovação' :
-    voice.speaking ? 'Falando' : busy || (voice.preparing ? 'Preparando áudio' : 'Em espera');
+  const voiceStatus = !online ? 'Sem conexão' : listening || (called && !busy) ? 'Ouvindo' : approval ? 'Aguardando aprovação' :
+    voice.speaking ? 'Falando' : busy || (voice.preparing ? 'Preparando áudio' : byName ? `Diga “${name}”` : 'Em espera');
   const blocked = !online || !!busy || !!approval || listening;
   const current = views.find((item) => item.id === view)!;
   const activeRoutines = routines.filter((routine) => routine.enabled);
@@ -354,6 +400,12 @@ function App() {
         <section className="core" aria-label="Conversa por voz">
           <p className="state-label" role="status" data-voice={voiceState}>{voiceStatus}</p>
           <VoiceOrb state={voiceState} level={voice.level} />
+          <label className="checkbox by-name">
+            <input type="checkbox" checked={byName} disabled={!online || listening} onChange={(event) => {
+              voice.prepare();
+              changeByName(event.target.checked);
+            }} /> Atender quando eu disser “{name}”
+          </label>
           <div className="actions voice-controls">
             <Microphone disabled={!online || !!busy || !!approval} onError={setError}
               audioContext={() => { voice.stop(); return voice.prepare(); }}

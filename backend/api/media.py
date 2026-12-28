@@ -10,10 +10,12 @@ from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel, StringConstraints
 from starlette.concurrency import run_in_threadpool
 
+from backend.core.config import settings
 from backend.core.response_text import speech_text
 from backend.memory.store import save_turn
 from backend.tools.vision_tools import describe_image
 from backend.voice.tts import synthesize_wav
+from backend.voice.wake import addressed
 
 router = APIRouter(prefix="/api")
 logger = logging.getLogger(__name__)
@@ -34,13 +36,13 @@ async def read_media(request: Request, supported: set[str]) -> tuple[str, bytes]
     return media_type, bytes(data)
 
 
-def transcribe(audio: bytes, suffix: str) -> str:
+def transcribe(audio: bytes, suffix: str, name: str = "") -> str:
     from backend.voice.stt import transcribe_audio
 
     with TemporaryDirectory(prefix="atlas-voice-") as directory:
         path = Path(directory) / f"recording.{suffix}"
         path.write_bytes(audio)
-        return transcribe_audio(str(path))
+        return transcribe_audio(str(path), name)
 
 
 @router.post("/transcribe")
@@ -54,6 +56,25 @@ async def post_transcription(request: Request) -> dict:
     if not text:
         raise HTTPException(422, "Nenhuma fala foi reconhecida.")
     return {"text": text}
+
+
+@router.post("/wake")
+async def post_wake(request: Request, called: bool = False) -> dict:
+    """Check a sentence from the open microphone.
+
+    Speech that is not meant for the assistant is dropped here: it is not
+    returned, logged or saved. After the name alone, `called` accepts the next
+    sentence without it.
+    """
+    _, audio = await read_media(request, {"audio/wav"})
+    try:
+        text = await run_in_threadpool(transcribe, audio, "wav", settings.agent_name)
+    except (OSError, ValueError, TypeError, ImportError, RuntimeError) as error:
+        raise HTTPException(502, "Não foi possível transcrever. Confira o microfone e o modelo Whisper local.") from error
+    command = addressed(text)
+    if command is None and called and text:
+        command = text
+    return {"called": command is not None, "command": command or ""}
 
 
 def inspect_image(image: bytes, question: str) -> str:
