@@ -32,6 +32,17 @@ class Tool(ABC):
     risk_level: RiskLevel
     domain: str = "general"
 
+    def available(self) -> bool:
+        """Diz se a ferramenta está pronta para uso, por exemplo, com o serviço conectado."""
+        return True
+
+    def prepare(self, arguments: dict) -> dict:
+        """
+        Resolve o alvo real do pedido antes da aprovação. O que sai daqui é
+        exatamente o que a pessoa aprova e o que execute() recebe.
+        """
+        return arguments
+
     def approval_details(self, arguments: dict) -> dict:
         return arguments.copy()
 

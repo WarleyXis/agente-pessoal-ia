@@ -1,35 +1,26 @@
 """Optional smart home control through a local Home Assistant."""
 
-import json
-from contextlib import closing
 from urllib.parse import urlsplit
 
 import requests
 
-from backend.memory import store
+from backend.core import integrations
+from backend.core.integrations import IntegrationError
 from backend.tools.base import RiskLevel, Tool
 
 DEVICE_KINDS = {"light": "Luz", "switch": "Interruptor ou tomada", "fan": "Ventilador"}
 
 
-class HomeError(ValueError):
+class HomeError(IntegrationError):
     """A smart home failure whose message can be shown to the user."""
 
 
-def init_home() -> None:
-    with closing(store._get_connection()) as conn, conn:
-        conn.execute("CREATE TABLE IF NOT EXISTS integrations (name TEXT PRIMARY KEY, document TEXT NOT NULL)")
-
-
 def load_connection() -> dict | None:
-    with closing(store._get_connection()) as conn:
-        row = conn.execute("SELECT document FROM integrations WHERE name = 'home_assistant'").fetchone()
-    return json.loads(row[0]) if row else None
+    return integrations.load("home_assistant")
 
 
 def forget_connection() -> None:
-    with closing(store._get_connection()) as conn, conn:
-        conn.execute("DELETE FROM integrations WHERE name = 'home_assistant'")
+    integrations.forget("home_assistant")
 
 
 def clean_url(url: str) -> str:
@@ -86,11 +77,7 @@ def save_connection(url: str, token: str) -> list[dict]:
     """Store the connection only after it answers."""
     connection = {"url": clean_url(url), "token": token.strip()}
     devices = list_devices(connection)
-    with closing(store._get_connection()) as conn, conn:
-        conn.execute(
-            "INSERT OR REPLACE INTO integrations (name, document) VALUES ('home_assistant', ?)",
-            (json.dumps(connection),),
-        )
+    integrations.save("home_assistant", connection)
     return devices
 
 
@@ -108,6 +95,9 @@ class ControlDeviceTool(Tool):
     domain = "home"
     risk_level = RiskLevel.MEDIUM
     description = "Liga ou desliga uma luz, tomada, interruptor ou ventilador da casa pelo nome."
+
+    def available(self) -> bool:
+        return load_connection() is not None
 
     def parameters_schema(self) -> dict:
         return {

@@ -4,7 +4,7 @@
 
 Assistente pessoal para Windows que conversa em português por texto ou voz, pesquisa na web, busca nos seus documentos e age no computador com a sua aprovação. Os modelos de IA rodam localmente com o [Ollama](https://ollama.com), sem API paga.
 
-**Status:** fase 15 de 20, com 92 testes automatizados.
+**Status:** fase 15 de 20, com 111 testes automatizados.
 
 <!-- Captura do painel web. Para atualizar, troque o arquivo assets/painel.png -->
 <p><img src="assets/painel.png" alt="Painel do Atlas com o anel de voz, as rotinas e a conversa" width="100%"></p>
@@ -18,6 +18,14 @@ Assistente pessoal para Windows que conversa em português por texto ou voz, pes
 | Documentos | buscar nos seus arquivos e notas | não |
 | Notas | criar notas e acrescentar texto | sim |
 | Web | pesquisar e consultar páginas | sim |
+| Agenda (opcional) | consultar compromissos | não |
+| Agenda (opcional) | preparar um compromisso novo | sim |
+| GitHub (opcional) | consultar repositórios, pull requests, issues e commits | não |
+| GitHub (opcional) | abrir uma issue | sim |
+| Chrome (opcional) | listar as abas abertas | não |
+| Chrome (opcional) | ler uma aba, abrir site ou pesquisa | sim |
+| Arquivos (opcional) | procurar e ler nas pastas que você escolher | não |
+| Arquivos (opcional) | abrir um arquivo na tela | sim |
 | Visão | descrever o que está na tela | sim |
 | Computador | abrir programas permitidos, clicar, digitar | sim |
 | Casa (opcional) | ligar e desligar aparelhos do Home Assistant | sim |
@@ -126,6 +134,17 @@ No **Painel**, marque **Atender quando eu disser "Atlas"** e autorize o microfon
 - Fale tudo de uma vez ("Atlas, que horas são?") ou diga só "Atlas", espere o sinal sonoro e faça o pedido em até 8 segundos. O nome precisa vir no início da frase.
 - Com a opção ligada, o microfone fica aberto. Cada frase é transcrita pelo Whisper neste computador para procurar o nome. O que não começa com o nome é descartado, sem ser salvo nem mostrado. Isso usa o processador sempre que alguém fala por perto.
 - Enquanto o Atlas pensa, fala ou espera uma aprovação, ele não escuta. Falas contínuas de mais de 15 segundos, como TV e música, são ignoradas, e com esse som ao fundo ele pode não perceber o nome.
+
+## Agenda, GitHub, Chrome e arquivos
+
+Na tela **Conexões**, clique em **Adicionar** no serviço e siga os passos. Cada um é opcional e pode ser desligado em **Desconectar**.
+
+- **Agenda:** cole o endereço secreto no formato iCal do Google Agenda. "O que tenho na agenda amanhã?" consulta os compromissos. "Marque dentista amanhã às 15h" abre a tela do Google Agenda preenchida, e o compromisso só é criado quando você clica em **Salvar**. A consulta aceita outras agendas com endereço iCal. A criação usa sempre o Google Agenda.
+- **GitHub:** crie um token pelo link da tela, que já traz as permissões. O Atlas consulta os repositórios que o token alcança e só abre issues com a sua aprovação.
+- **Chrome:** exige o Chrome 144 ou mais novo. Digite `chrome://inspect/#remote-debugging` na barra de endereço, marque a opção e clique em **Conectar** no Atlas. O Chrome pergunta se você permite a cada vez que o Atlas ou o Chrome é reaberto. O Atlas não clica nem preenche formulários nas páginas. Se ele não souber qual aba ler, diga parte do título.
+- **Arquivos:** escolha as pastas, como Documentos e Downloads. O Atlas lê PDF, Word (`.docx`), texto e CSV, e abre também planilhas, apresentações, imagens, áudio e vídeo no programa padrão. Programas e scripts ficam de fora. Arquivos longos são lidos só no começo.
+
+**Privacidade:** o que o Atlas lê é processado pelo modelo local. O endereço da agenda e o token do GitHub ficam sem criptografia em `data/memory.db`, só neste computador. A opção do Chrome dá controle total do navegador a qualquer programa que você permitir, então recuse a pergunta do Chrome quando você não tiver pedido nada ao Atlas. Desmarque a opção no Chrome para encerrar esse acesso. Para perfis em outra pasta, use `CHROME_USER_DATA` no `.env`.
 
 ## Web e arquivos
 

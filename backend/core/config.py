@@ -44,6 +44,8 @@ class Settings(BaseSettings):
     projects_file: str = "data/projects.json"
     notes_directory: str = "data/notas"
     documents_directory: str = "data/documentos"
+    # Vazio usa o perfil padrão do Chrome neste computador.
+    chrome_user_data: str = ""
     web_hosts: str = "pt.wikipedia.org,www.gov.br,docs.python.org"
 
     @field_validator("ollama_base_url")

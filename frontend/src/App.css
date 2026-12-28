@@ -100,6 +100,18 @@ pre { font: .85rem/1.5 var(--mono); overflow: auto; max-height: 11rem; white-spa
 .connection-card > div, .device > span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .connection-card > .icon, .device > .icon { color: var(--accent); width: 1.5rem; height: 1.5rem; }
 .connection-card .muted { font-size: .88rem; }
+.connection-card { flex-wrap: wrap; }
+.connection-card > div { min-width: 9rem; }
+.connection-setup { display: grid; gap: .8rem; }
+.connection-setup > button { justify-self: start; }
+.connection-setup ol { padding-left: 1.3rem; display: grid; gap: .3rem; }
+.connection-setup .stack { margin-top: 0; max-width: 40rem; }
+.connection-setup a { color: var(--accent); }
+.folders { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.folders li { display: flex; justify-content: space-between; align-items: center; gap: .6rem; overflow-wrap: anywhere; }
+.details { display: grid; gap: .5rem; margin: .5rem 0; max-height: 14rem; overflow: auto; }
+.details dt { font-size: .8rem; color: var(--soft); }
+.details dd { white-space: pre-wrap; }
 .ok { color: var(--ok); }
 .pending { color: var(--warn); }
 .device small { display: block; color: var(--soft); }

@@ -17,6 +17,10 @@ const shapes = {
   speech: 'M4 5h16v11H10l-4 4v-4H4Z',
   command: 'M4 6l6 6-6 6M12 18h8',
   app: 'M3 5h18v14H3ZM3 9h18',
+  calendar: 'M4 6h16v14H4ZM4 10h16M8 3v4M16 3v4',
+  branch: 'M7 8v8M7 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM7 20a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 10a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 10c0 4-5 3-9 6',
+  browser: 'M3 5h18v14H3ZM3 9h18M6 7h.01M9 7h.01',
+  folder: 'M3 6h6l2 2h10v11H3Z',
   add: 'M12 5v14M5 12h14',
   menu: 'M4 7h16M4 12h16M4 17h16',
 };
