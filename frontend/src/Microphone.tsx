@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { measureLevel } from './audio';
+import { Icon } from './Icon';
 
 interface Recording {
   recorder: MediaRecorder;
@@ -142,9 +143,9 @@ export function Microphone({ disabled, audioContext, onAudio, onError, onState, 
   }
 
   return state === 'recording' ? <>
-    <button className="voice-button" type="button" onClick={() => stop(false)}>Enviar fala</button>
+    <button className="voice-button" type="button" onClick={() => stop(false)}><Icon name="mic" />Enviar fala</button>
     <button type="button" onClick={() => stop(true)}>Cancelar</button>
   </> : <button className="voice-button" type="button" disabled={disabled || state === 'requesting'} onClick={() => void start()}>
-    {state === 'requesting' ? 'Ativando microfone…' : 'Falar com o Atlas'}
+    <Icon name="mic" />{state === 'requesting' ? 'Ativando microfone…' : 'Falar com o Atlas'}
   </button>;
 }

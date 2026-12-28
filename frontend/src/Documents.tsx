@@ -20,7 +20,6 @@ export function Documents({ disabled, run }: {
   }, []);
 
   return <section className="card documents" aria-label="Documentos">
-    <h2>Documentos</h2>
     {base && <p className="muted">Coloque PDFs e textos em <code>{base.folder}</code> e atualize. Suas notas também entram.</p>}
     <button type="button" disabled={disabled} onClick={() => run(async () => {
       setSummary('');

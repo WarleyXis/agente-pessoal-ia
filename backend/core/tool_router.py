@@ -19,6 +19,10 @@ DOMAIN_KEYWORDS: dict[str, list[str]] = {
         "página", "web",
     ],
     "notes": ["nota", "anota", "texto", "salv", "crie", "acrescent"],
+    "home": [
+        "luz", "lâmpada", "tomada", "interruptor", "ventilador", "acend",
+        "apague a", "apagar a", "ligue", "ligar",
+    ],
     "coding": ["arquivo", "código", "teste", "git", "pytest", "commit"],
     "knowledge": [
         "documento", "pdf", "anotaç", "minhas notas", "arquivo", "contrato",

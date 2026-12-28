@@ -7,6 +7,7 @@ from backend.tools.base import Tool
 from backend.tools.browser_tools import OpenUrlTool, SearchWebTool
 from backend.tools.coding_tools import GitInfoTool, ReadFileTool, RunTestsTool
 from backend.tools.computer_tools import ClickAtTool, OpenApplicationTool, TypeTextTool
+from backend.tools.home_tools import ControlDeviceTool
 from backend.tools.knowledge_tools import SearchDocumentsTool
 from backend.tools.note_tools import SaveNoteTool
 from backend.tools.system_tools import GetCurrentTimeTool, ListFilesTool
@@ -63,5 +64,6 @@ def build_default_registry() -> ToolRegistry:
     registry.register(RunTestsTool())
     registry.register(GitInfoTool())
     registry.register(SearchDocumentsTool())
+    registry.register(ControlDeviceTool())
 
     return registry
