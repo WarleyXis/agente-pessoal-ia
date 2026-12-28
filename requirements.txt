@@ -14,3 +14,6 @@ pygetwindow>=0.0.9; sys_platform == "win32"
 playwright>=1.47
 jsonschema>=4.20
 langdetect==1.0.9
+icalendar>=6.0
+recurring-ical-events>=3.3
+websockets>=15.0

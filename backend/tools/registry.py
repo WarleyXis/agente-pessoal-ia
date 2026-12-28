@@ -5,8 +5,12 @@
 
 from backend.tools.base import Tool
 from backend.tools.browser_tools import OpenUrlTool, SearchWebTool
+from backend.tools.calendar_tools import CreateEventTool, ListEventsTool
+from backend.tools.chrome_tools import ListChromeTabsTool, OpenPageTool, ReadChromeTabTool
 from backend.tools.coding_tools import GitInfoTool, ReadFileTool, RunTestsTool
 from backend.tools.computer_tools import ClickAtTool, OpenApplicationTool, TypeTextTool
+from backend.tools.file_tools import FindFilesTool, OpenFileTool, ReadUserFileTool
+from backend.tools.github_tools import CreateGithubIssueTool, GithubInfoTool
 from backend.tools.home_tools import ControlDeviceTool
 from backend.tools.knowledge_tools import SearchDocumentsTool
 from backend.tools.note_tools import SaveNoteTool
@@ -29,11 +33,14 @@ class ToolRegistry:
         Monta a lista de ferramentas no formato que os modelos de IA
         esperam para 'function calling'. Se 'domains' for informado,
         só inclui ferramentas desses domínios — usado para reduzir
-        quantas ferramentas o modelo vê de uma vez.
+        quantas ferramentas o modelo vê de uma vez. Sem filtro, as
+        ferramentas de serviços não conectados ficam de fora. Com filtro,
+        elas entram para poder explicar como conectar.
         """
-        tools = self._tools.values()
-        if domains is not None:
-            tools = [t for t in tools if t.domain in domains]
+        if domains is None:
+            tools = [t for t in self._tools.values() if t.available()]
+        else:
+            tools = [t for t in self._tools.values() if t.domain in domains]
 
         return [
             {
@@ -65,5 +72,15 @@ def build_default_registry() -> ToolRegistry:
     registry.register(GitInfoTool())
     registry.register(SearchDocumentsTool())
     registry.register(ControlDeviceTool())
+    registry.register(ListEventsTool())
+    registry.register(CreateEventTool())
+    registry.register(GithubInfoTool())
+    registry.register(CreateGithubIssueTool())
+    registry.register(ListChromeTabsTool())
+    registry.register(ReadChromeTabTool())
+    registry.register(OpenPageTool())
+    registry.register(FindFilesTool())
+    registry.register(ReadUserFileTool())
+    registry.register(OpenFileTool())
 
     return registry

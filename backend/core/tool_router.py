@@ -24,6 +24,19 @@ DOMAIN_KEYWORDS: dict[str, list[str]] = {
         "apague a", "apagar a", "ligue", "ligar",
     ],
     "coding": ["arquivo", "código", "teste", "git", "pytest", "commit"],
+    "calendar": [
+        "agenda", "agende", "compromisso", "reunião", "reuniões", "evento", "calendário",
+        "amanhã", "minha semana", "marque ", "marcar ",
+    ],
+    "github": ["github", "repositório", "pull request", "issue", "commit", " pr ", " prs"],
+    "chrome": [
+        "chrome", " aba ", " abas", " aba?", " aba.", "navegador", "site", "página",
+        "abra ", "abrir ", "youtube", "gmail",
+    ],
+    "files": [
+        "arquivo", " pasta", "download", "documentos", "área de trabalho", "planilha",
+        "currículo", "abra ", "abrir ",
+    ],
     "knowledge": [
         "documento", "pdf", "anotaç", "minhas notas", "arquivo", "contrato",
         "apostila", "base de conhecimento", "meus textos",
@@ -41,11 +54,13 @@ def relevant_domains(user_message: str) -> set[str] | None:
     mensagem. Devolve None se nada específico foi detectado — nesse
     caso, o chamador deve usar todas as ferramentas, sem filtrar.
     """
-    mensagem = user_message.lower()
+    mensagem = f" {user_message.lower()} "
     domains = set(ALWAYS_INCLUDED_DOMAINS)
 
     for domain, keywords in DOMAIN_KEYWORDS.items():
-        if any(keyword in mensagem for keyword in keywords):
+        # "github" contém "git", mas fala do serviço, não do projeto local.
+        texto = mensagem if domain == "github" else mensagem.replace("github", "")
+        if any(keyword in texto for keyword in keywords):
             domains.add(domain)
 
     if domains == set(ALWAYS_INCLUDED_DOMAINS):

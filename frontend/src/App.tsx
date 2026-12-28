@@ -28,7 +28,15 @@ const actionLabels: Record<string, string> = {
   type_text: 'Digitar no computador',
   describe_screen: 'Capturar a tela',
   run_tests: 'Executar testes',
+  create_event: 'Preparar compromisso na agenda',
+  create_github_issue: 'Abrir issue no GitHub',
+  read_chrome_tab: 'Ler uma aba do Chrome',
+  open_page: 'Abrir página no navegador',
+  open_file: 'Abrir arquivo',
 };
+
+// These tools already send labels in Portuguese.
+const labeledTools = new Set(['create_event', 'create_github_issue', 'read_chrome_tab']);
 
 interface Message {
   role: 'user' | 'assistant' | 'routine';
@@ -45,7 +53,7 @@ const views: { id: View; label: string; detail: string; icon: IconName; group: s
   { id: 'documents', label: 'Documentos', detail: 'Arquivos que o Atlas consulta', icon: 'document', group: 'Dados' },
   { id: 'actions', label: 'Web e notas', detail: 'Consultar páginas e gravar notas', icon: 'note', group: 'Dados' },
   { id: 'projects', label: 'Projetos', detail: 'Relatórios de Git e testes', icon: 'project', group: 'Dados' },
-  { id: 'connections', label: 'Conexões', detail: 'O que está ligado ao Atlas', icon: 'link', group: 'Sistema' },
+  { id: 'connections', label: 'Conexões', detail: 'Agenda, GitHub, Chrome, arquivos e serviços locais', icon: 'link', group: 'Sistema' },
 ];
 
 function seconds(milliseconds?: number) {
@@ -440,7 +448,10 @@ function App() {
             {approval.tool === 'save_note' ? <>
               <p>{approval.arguments.mode === 'append' ? 'Acrescentar texto' : 'Criar arquivo'} em <strong>{String(approval.arguments.path)}</strong></p>
               <pre>{String(approval.arguments.content)}</pre>
-            </> : <pre>{approval.tool === 'open_url'
+            </> : labeledTools.has(approval.tool) ? <dl className="details">
+              {Object.entries(approval.arguments).map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{String(value)}</dd></div>)}
+            </dl> : <pre>{approval.tool === 'open_file'
+              ? String(approval.arguments.file) : approval.tool === 'open_url' || approval.tool === 'open_page'
               ? String(approval.arguments.url) : approval.tool === 'search_web'
               ? String(approval.arguments.query) : approval.tool === 'open_application'
               ? String(approval.arguments.app_name) : approval.tool === 'control_device'
