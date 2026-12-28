@@ -15,6 +15,11 @@ from typing import Iterator
 import requests
 
 from backend.core.config import settings
+from backend.core.ollama_timing import current_timing
+
+
+class OllamaResponseError(requests.RequestException):
+    """Ollama answered with an invalid chat payload."""
 
 
 class LLMProvider(ABC):
@@ -39,26 +44,45 @@ class LLMProvider(ABC):
 class OllamaProvider(LLMProvider):
     """Provedor que conversa com um modelo rodando localmente via Ollama."""
 
-    def __init__(self, model: str, base_url: str) -> None:
+    def __init__(self, model: str, base_url: str, keep_alive: str = "10m") -> None:
         self.model = model
         self.base_url = base_url
+        self.keep_alive = keep_alive
 
     def chat(self, messages: list[dict], tools: list[dict] | None = None) -> dict:
-        payload = {"model": self.model, "messages": messages, "stream": False}
+        payload = {"model": self.model, "messages": messages, "stream": False, "keep_alive": self.keep_alive}
         if tools:
             payload["tools"] = tools
+        if self.model.split(":", 1)[0] == "qwen3":
+            payload["think"] = False
 
+        timing = current_timing.get()
+        if timing is not None:
+            timing.model = self.model
         response = requests.post(
-            f"{self.base_url}/api/chat", json=payload, timeout=120
+            f"{self.base_url.rstrip('/')}/api/chat", json=payload, timeout=(5, 120)
         )
         response.raise_for_status()
-        return response.json()["message"]
+        try:
+            result = response.json()
+            message = result.get("message")
+        except (ValueError, AttributeError) as error:
+            raise OllamaResponseError("O Ollama retornou uma resposta de chat inválida.") from error
+        if not isinstance(message, dict) or (
+            message.get("content") is not None and not isinstance(message["content"], str)
+        ):
+            raise OllamaResponseError("O Ollama retornou uma resposta de chat inválida.")
+        if timing is not None:
+            timing.record(result)
+        return message
 
     def chat_stream(self, messages: list[dict]) -> Iterator[str]:
-        payload = {"model": self.model, "messages": messages, "stream": True}
+        payload = {"model": self.model, "messages": messages, "stream": True, "keep_alive": self.keep_alive}
+        if self.model.split(":", 1)[0] == "qwen3":
+            payload["think"] = False
 
         with requests.post(
-            f"{self.base_url}/api/chat", json=payload, stream=True, timeout=120
+            f"{self.base_url.rstrip('/')}/api/chat", json=payload, stream=True, timeout=(5, 120)
         ) as response:
             response.raise_for_status()
             # Cada linha da resposta é um pedaço de JSON separado —
@@ -72,12 +96,13 @@ class OllamaProvider(LLMProvider):
                     yield content
 
 
-def get_llm_provider() -> LLMProvider:
+def get_llm_provider(model: str | None = None) -> LLMProvider:
     """'Fábrica' que decide qual provedor usar, baseado na configuração."""
     if settings.llm_provider == "ollama":
         return OllamaProvider(
-            model=settings.ollama_model,
+            model=model or settings.ollama_model,
             base_url=settings.ollama_base_url,
+            keep_alive=settings.ollama_keep_alive,
         )
 
     raise ValueError(f"Provedor de LLM desconhecido: {settings.llm_provider}")

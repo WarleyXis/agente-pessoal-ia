@@ -18,7 +18,12 @@ DOMAIN_KEYWORDS: dict[str, list[str]] = {
         "site", "navegador", "pesquis", "busca", "internet", "url",
         "página", "web",
     ],
+    "notes": ["nota", "anota", "texto", "salv", "crie", "acrescent"],
     "coding": ["arquivo", "código", "teste", "git", "pytest", "commit"],
+    "knowledge": [
+        "documento", "pdf", "anotaç", "minhas notas", "arquivo", "contrato",
+        "apostila", "base de conhecimento", "meus textos",
+    ],
 }
 
 # Ferramentas de sistema (hora, listar arquivos) são de baixo risco
