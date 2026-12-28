@@ -14,6 +14,20 @@ export function prepareAudio(context: { current: AudioContext | null }) {
   void context.current.resume().catch(() => {});
 }
 
+/** A short tone that tells the user the name was heard. */
+export function chime(context: AudioContext) {
+  const tone = context.createOscillator();
+  const volume = context.createGain();
+  const now = context.currentTime;
+  tone.frequency.setValueAtTime(660, now);
+  tone.frequency.setValueAtTime(880, now + 0.07);
+  volume.gain.setValueAtTime(0.08, now);
+  volume.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+  tone.connect(volume).connect(context.destination);
+  tone.start(now);
+  tone.stop(now + 0.18);
+}
+
 export async function spokenAudio(text: string, signal: AbortSignal) {
   const response = await fetch('/api/speak', {
     method: 'POST',

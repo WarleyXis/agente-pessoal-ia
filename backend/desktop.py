@@ -47,6 +47,8 @@ def local_server(port: int):
 
 def run_window() -> None:
     check_panel()
+    # Lets a routine that starts on its own speak before the first click.
+    os.environ.setdefault("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", "--autoplay-policy=no-user-gesture-required")
     import webview
     from webview.platforms.winforms import is_chromium
 

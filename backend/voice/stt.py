@@ -33,9 +33,15 @@ def decode_recording(filepath: str) -> np.ndarray:
     return np.concatenate(chunks) if chunks else np.empty(0, dtype=np.float32)
 
 
-def transcribe_audio(filepath: str) -> str:
+def transcribe_audio(filepath: str, name: str = "") -> str:
+    """Transcribe a recording. `name` is the assistant being called.
+
+    Without an example, Whisper often writes "Atlas" as "Atos" or "Atuas". A
+    prompt fixes most of these cases, while its `hotwords` option does not.
+    """
     samples = decode_recording(filepath)
     if not samples.size:
         return ""
-    segments, _ = _get_model().transcribe(samples, language="pt", vad_filter=True)
+    hints = {"initial_prompt": f"{name}, que horas são? Ei, {name}, tudo bem? Olá, {name}."} if name else {}
+    segments, _ = _get_model().transcribe(samples, language="pt", vad_filter=True, **hints)
     return " ".join(segment.text for segment in segments).strip()

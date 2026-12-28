@@ -12,13 +12,16 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend.api.approvals import Approvals
 from backend.api.reports import init_reports, router as reports_router
+from backend.api.home import router as home_router
 from backend.api.media import router as media_router
+from backend.api.routines import init_routines, router as routines_router
 from backend.core.agent import Agent
 from backend.core.config import settings
 from backend.core.llm_provider import OllamaResponseError
 from backend.core.ollama_timing import current_timing, OllamaTiming
 from backend.rag import vector_store
 from backend.rag.ingest import ingest_configured_folders
+from backend.tools.home_tools import init_home
 
 logger = logging.getLogger(__name__)
 
@@ -27,6 +30,8 @@ logger = logging.getLogger(__name__)
 async def lifespan(app: FastAPI):
     app.state.agent = Agent()
     init_reports()
+    init_routines()
+    init_home()
     app.state.approvals = Approvals()
     try:
         yield
@@ -53,7 +58,7 @@ class ChatRequest(BaseModel):
 
 
 class PersonalAction(BaseModel):
-    tool: Literal["open_url", "save_note"]
+    tool: Literal["open_url", "save_note", "open_application"]
     arguments: dict
 
 
@@ -151,6 +156,8 @@ def index_documents() -> dict:
 
 app.include_router(reports_router)
 app.include_router(media_router)
+app.include_router(routines_router)
+app.include_router(home_router)
 
 dist = Path(__file__).resolve().parents[2] / "frontend" / "dist"
 if dist.is_dir():

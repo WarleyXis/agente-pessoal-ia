@@ -1,23 +1,44 @@
 :root {
-  font: 16px/1.5 system-ui, sans-serif;
+  --bg: #030a20;
+  --panel: #07143a;
+  --field: #050f2c;
+  --line: #1b428f;
+  --line-strong: #2f74e0;
+  --text: #e9f1ff;
+  --soft: #9db7e6;
+  --accent: #4fd8ff;
+  --ok: #62eeb0;
+  --warn: #ffc06b;
+  --bad: #ff9a91;
+  --mono: 'JetBrains Mono Variable', Consolas, monospace;
+  font: 15px/1.5 'Space Grotesk Variable', 'Segoe UI', sans-serif;
   color-scheme: dark;
-  color: #e7efff;
-  background: #080e19;
+  color: var(--text);
+  background: var(--bg);
   font-synthesis: none;
 }
 
 * { box-sizing: border-box; }
+[hidden] { display: none !important; }
 body { margin: 0; }
-button, input, select, textarea { font: inherit; }
+h1, h2, h3, p, ol, ul, dl, dd { margin: 0; }
 button, input, select, textarea {
-  border: 1px solid #334762;
-  border-radius: 8px;
+  font: inherit;
   color: inherit;
-  background: #101c2f;
-  padding: .65rem .85rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--field);
+  padding: .5rem .8rem;
+  min-width: 0;
 }
-
-button { cursor: pointer; }
-button:hover:not(:disabled) { border-color: #5de3e5; }
+input[type="checkbox"] { accent-color: var(--accent); width: 1rem; height: 1rem; vertical-align: -.15rem; }
+::placeholder { color: #7f9bd0; opacity: 1; }
+button { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: .45rem; background: #0b2158; }
+button:hover:not(:disabled) { border-color: var(--accent); }
 button:disabled { opacity: .5; cursor: default; }
-:focus-visible { outline: 2px solid #5de3e5; outline-offset: 3px; }
+button.primary { background: #1565d8; border-color: #3d93ff; font-weight: 600; }
+button.danger { border-color: var(--bad); color: var(--bad); }
+button.icon-button { padding: .45rem; background: transparent; border-color: transparent; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: .88em; overflow-wrap: anywhere; }
+.icon { width: 1.15rem; height: 1.15rem; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }

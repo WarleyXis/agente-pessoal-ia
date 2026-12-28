@@ -4,10 +4,10 @@
 
 Assistente pessoal para Windows que conversa em português por texto ou voz, pesquisa na web, busca nos seus documentos e age no computador com a sua aprovação. Os modelos de IA rodam localmente com o [Ollama](https://ollama.com), sem API paga.
 
-**Status:** fase 15 de 20, com 63 testes automatizados.
+**Status:** fase 15 de 20, com 92 testes automatizados.
 
 <!-- Captura do painel web. Para atualizar, troque o arquivo assets/painel.png -->
-<p><img src="assets/painel.png" alt="Painel do Atlas com a esfera de voz e a conversa" width="100%"></p>
+<p><img src="assets/painel.png" alt="Painel do Atlas com o anel de voz, as rotinas e a conversa" width="100%"></p>
 
 ## O que ele faz
 
@@ -20,6 +20,7 @@ Assistente pessoal para Windows que conversa em português por texto ou voz, pes
 | Web | pesquisar e consultar páginas | sim |
 | Visão | descrever o que está na tela | sim |
 | Computador | abrir programas permitidos, clicar, digitar | sim |
+| Casa (opcional) | ligar e desligar aparelhos do Home Assistant | sim |
 | Código | ler arquivos, consultar o Git | não |
 | Código | rodar os testes | sim |
 
@@ -82,7 +83,7 @@ Confira no `.env` se `OLLAMA_MODEL` é `qwen3:4b-instruct`. A variante `qwen3:4b
 
 ### Conversa por voz mais rápida
 
-Para experimentar um modelo menor em conversas por voz, rode `ollama pull qwen3:1.7b` e marque **Voz rápida** abaixo da esfera. Desmarque para voltar ao modelo principal. O chat digitado continua usando o modelo principal.
+Para experimentar um modelo menor em conversas por voz, rode `ollama pull qwen3:1.7b` e marque **Voz rápida** no Painel. Desmarque para voltar ao modelo principal. O chat digitado continua usando o modelo principal.
 
 Após falar, o painel mostra o tempo de transcrição, resposta e preparação do áudio. Quando o Ollama envia as métricas, o Atlas mostra também o tempo para carregar o modelo, ler o contexto e gerar o texto.
 
@@ -106,9 +107,29 @@ Para desativar a inicialização do Atlas:
 
 Esse comando remove o atalho de futuros logins. Se mudar a pasta do Atlas, execute a ativação novamente no novo local.
 
+## Painel, rotinas e casa inteligente
+
+A tela **Painel** reúne o anel de energia, a conversa e os tempos da voz. O anel reage ao volume do microfone e da resposta. As demais telas ficam no menu lateral, e **Conexões** mostra o que está funcionando.
+
+Em **Rotinas**, comece de um modelo (Chegada em casa, Saindo de casa, Boa noite, Bom dia) ou crie a sua:
+
+- **Frases:** a frase inteira precisa bater, com ou sem o nome do assistente. "Atlas, cheguei" dispara e "cheguei a pensar que…" segue para o chat. O reconhecimento da frase não usa o modelo de IA.
+- **Início automático:** ao abrir o Atlas ou em um horário, nos dias escolhidos. A janela precisa estar aberta. Um horário que passou há mais de 10 minutos é pulado.
+- **Passos:** falar, fazer um pedido ao Atlas, abrir um programa permitido, esperar e ligar ou desligar um aparelho. Abrir programas e outras ações sensíveis continuam pedindo aprovação. Um passo que falha é registrado na conversa e os seguintes continuam. Uma recusa encerra a rotina.
+
+A tela **Aparelhos** é opcional. Ela controla luzes, tomadas, interruptores e ventiladores por um [Home Assistant](https://www.home-assistant.io/) da sua rede, com o endereço e um token de acesso de longa duração. O token fica sem criptografia em `data/memory.db`, só neste computador. Rotinas e cliques na tela acionam o aparelho na hora. Pedidos em linguagem natural pelo chat passam pela sua aprovação.
+
+### Chamar pelo nome, sem clicar
+
+No **Painel**, marque **Atender quando eu disser "Atlas"** e autorize o microfone. O Atlas lembra da escolha.
+
+- Fale tudo de uma vez ("Atlas, que horas são?") ou diga só "Atlas", espere o sinal sonoro e faça o pedido em até 8 segundos. O nome precisa vir no início da frase.
+- Com a opção ligada, o microfone fica aberto. Cada frase é transcrita pelo Whisper neste computador para procurar o nome. O que não começa com o nome é descartado, sem ser salvo nem mostrado. Isso usa o processador sempre que alguém fala por perto.
+- Enquanto o Atlas pensa, fala ou espera uma aprovação, ele não escuta. Falas contínuas de mais de 15 segundos, como TV e música, são ignoradas, e com esse som ao fundo ele pode não perceber o nome.
+
 ## Web e arquivos
 
-No painel **Web e arquivos**, cole o endereço HTTPS de uma página pública ou prepare uma nota. O Atlas mostra o endereço antes da consulta e, para uma gravação, mostra a operação, o caminho completo e o texto a salvar. A recusa encerra a ação. Esses controles funcionam com o backend ligado, mesmo com o Ollama desligado. Você também pode solicitar as ações em linguagem natural pelo chat.
+Na tela **Web e notas**, cole o endereço HTTPS de uma página pública ou prepare uma nota. O Atlas mostra o endereço antes da consulta e, para uma gravação, mostra a operação, o caminho completo e o texto a salvar. A recusa encerra a ação. Esses controles funcionam com o backend ligado, mesmo com o Ollama desligado. Você também pode solicitar as ações em linguagem natural pelo chat.
 
 - A pesquisa na web pelo chat mostra o termo no painel e só o envia depois da sua aprovação.
 - Configure `WEB_HOSTS` no `.env` com uma lista de domínios públicos confiáveis separados por vírgula. A consulta extrai texto e informa a fonte. Sites privados, páginas que exigem login e páginas dependentes de JavaScript podem precisar de uma integração própria.
@@ -119,7 +140,7 @@ Relatórios de Git e pytest são uma ferramenta opcional. Para habilitá-la, cad
 
 ## Perguntar sobre seus documentos
 
-Coloque arquivos `.pdf`, `.txt`, `.md` ou `.csv` em `data/documentos`, clique em **Atualizar documentos** no painel e pergunte, por exemplo, "procure nos meus documentos quando é a reunião semanal". As notas do Atlas também entram na busca. Se o Atlas já estava instalado, rode antes `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` e `ollama pull bge-m3`.
+Coloque arquivos `.pdf`, `.txt`, `.md` ou `.csv` em `data/documentos`, clique em **Atualizar documentos** na tela **Documentos** e pergunte, por exemplo, "procure nos meus documentos quando é a reunião semanal". As notas do Atlas também entram na busca. Se o Atlas já estava instalado, rode antes `.\.venv\Scripts\python.exe -m pip install -r requirements.txt` e `ollama pull bge-m3`.
 
 - Clique em **Atualizar documentos** sempre que incluir, alterar ou apagar um arquivo. Só os arquivos novos ou alterados são processados de novo, e os apagados saem da busca.
 - Tudo roda no seu computador. Os vetores ficam em `data/knowledge.db`, separado do histórico de conversas em `data/memory.db`.
@@ -130,7 +151,7 @@ Coloque arquivos `.pdf`, `.txt`, `.md` ou `.csv` em `data/documentos`, clique em
 ## Microfone, voz e janela
 
 - Clique em **Falar com o Atlas** e faça uma pergunta. Depois de uma pausa na fala (ou ao clicar em **Enviar fala**), o Atlas transcreve, envia o pedido e responde por voz. Clique em **Falar com o Atlas** novamente para outro turno. **Cancelar** descarta a gravação. A primeira transcrição pode baixar o modelo Whisper `small`, que roda localmente.
-- A esfera acompanha o ponteiro e reage ao volume do microfone e da resposta em áudio. A síntese usa o modelo neural pt-BR do Piper. Instale a voz pela configuração desktop para obter áudio também no painel web. A resposta sempre fica visível no chat.
+- A síntese usa o modelo neural pt-BR do Piper. Instale a voz pela configuração desktop para obter áudio também no painel web. A resposta sempre fica visível no chat.
 - Use **Parar voz** para interromper a leitura. **Ler também respostas digitadas** ativa a voz para pedidos de texto. As ações que exigem autorização continuam aguardando sua decisão no painel.
 - Escolha **Ler janela ou aba**, selecione uma janela ou aba no navegador e deixe o Ollama analisar a captura. Se quiser fazer uma pergunta específica, escreva-a antes de clicar. A captura é pontual e a sessão de compartilhamento é encerrada logo depois.
 - Os modos de terminal continuam disponíveis com `python -m backend.main` e `python -m backend.voice_main`, usando o Python do ambiente virtual.

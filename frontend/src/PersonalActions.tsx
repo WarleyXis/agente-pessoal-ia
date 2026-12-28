@@ -14,7 +14,6 @@ export function PersonalActions({ disabled, run }: {
   const [mode, setMode] = useState<'create' | 'append'>('create');
 
   return <section className="card personal-actions" aria-label="Web e arquivos">
-    <h2>Web e arquivos</h2>
     <form onSubmit={(event) => {
       event.preventDefault();
       run({ tool: 'open_url', arguments: { url: url.trim() } });

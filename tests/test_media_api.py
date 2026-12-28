@@ -76,6 +76,8 @@ def test_transcription_decodes_real_recording_before_calling_whisper(tmp_path, m
     assert args[0].shape == (1600,)
     assert np.max(np.abs(args[0])) > 0.01
     assert kwargs == {"language": "pt", "vad_filter": True}
+    stt.transcribe_audio(str(path), "Atlas")
+    assert "Atlas" in model.transcribe.call_args.kwargs["initial_prompt"]
 
 
 def test_speech_keeps_technical_material_in_the_panel(tmp_path, monkeypatch):
@@ -91,3 +93,24 @@ def test_speech_keeps_technical_material_in_the_panel(tmp_path, monkeypatch):
         )})
         assert response.status_code == 200
     synthesize.assert_called_once_with("Posso explicar essa parte.")
+
+
+def test_open_microphone_only_reacts_to_the_name(tmp_path, monkeypatch):
+    monkeypatch.setattr(store, "DB_PATH", tmp_path / "atlas.db")
+    transcribe = Mock()
+    monkeypatch.setattr(media, "transcribe", transcribe)
+    with TestClient(app) as client:
+        def hear(text, query=""):
+            transcribe.return_value = text
+            return client.post(f"/api/wake{query}", content=b"RIFF", headers={"Content-Type": "audio/wav"}).json()
+
+        ignored = {"called": False, "command": ""}
+        assert hear("Atlas, que horas são?") == {"called": True, "command": "que horas são"}
+        assert hear("Ei, Átlas! Cheguei.") == {"called": True, "command": "Cheguei"}
+        assert hear("Atlas.") == {"called": True, "command": ""}
+        assert hear("Que horas são?", "?called=true") == {"called": True, "command": "Que horas são?"}
+        for speech in ["Vamos almoçar agora.", "Eu comprei um atlas ontem.", "Atrás de você.", "E o jantar?", ""]:
+            assert hear(speech) == ignored
+        assert hear("", "?called=true") == ignored
+    assert transcribe.call_args.args == (b"RIFF", "wav", "Atlas")
+    assert store.load_recent_history() == []

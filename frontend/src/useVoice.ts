@@ -30,6 +30,7 @@ export function useVoice(onError: (message: string) => void) {
     return context.current;
   }
 
+  // Resolves when the audio ends, is stopped or fails.
   async function play(text: string, onStarted?: (elapsed: number) => void) {
     stop();
     if (!text.trim()) return;
@@ -48,7 +49,12 @@ export function useVoice(onError: (message: string) => void) {
     };
     try {
       const audio = context.current;
-      if (!audio || audio.state !== 'running') throw new Error('Áudio indisponível nesta janela. Clique em Falar com o Atlas e tente novamente.');
+      // A context created by the current click may still be starting.
+      if (audio?.state === 'suspended') {
+        await Promise.race([audio.resume(), new Promise((resolve) => window.setTimeout(resolve, 500))]);
+        if (run.signal.aborted) return;
+      }
+      if (!audio || (audio.state as AudioContextState) !== 'running') throw new Error('O áudio só é liberado depois do primeiro clique nesta janela. Clique em qualquer botão e tente novamente.');
       // Keep the complete reply on screen and limit the spoken excerpt.
       const wav = await spokenAudio(text.slice(0, 3000), run.signal);
       const buffer = await audio.decodeAudioData(wav);
@@ -64,18 +70,22 @@ export function useVoice(onError: (message: string) => void) {
       player.buffer = buffer;
       player.connect(analyser);
       analyser.connect(audio.destination);
-      player.onended = () => {
-        window.cancelAnimationFrame(frame);
-        player.disconnect();
-        analyser.disconnect();
-        finish();
-      };
+      const ended = new Promise<void>((resolve) => {
+        player.onended = () => {
+          window.cancelAnimationFrame(frame);
+          player.disconnect();
+          analyser.disconnect();
+          finish();
+          resolve();
+        };
+      });
       player.start();
       source.current = player;
       setPreparing(false);
       setSpeaking(true);
       onStarted?.(performance.now() - started);
       sample();
+      await ended;
     } catch (error) {
       if (run.signal.aborted) return;
       finish();
